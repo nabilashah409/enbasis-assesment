@@ -1,0 +1,125 @@
+<app-page-card
+  title="Restock Orders"
+  subtitle="Place and track restock orders. You'll get in-app and email alerts when stock is low or an order is delayed."
+  [loading]="loading"
+  [error]="error"
+>
+  <div class="filters-row">
+    <div class="form-group">
+      <label>Store</label>
+      <select [(ngModel)]="selectedStoreId" (ngModelChange)="load()">
+        <option [ngValue]="null">All stores</option>
+        @for (s of stores; track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
+      </select>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="btn btn-primary" (click)="openPlaceOrderDialog()">Place restock order</button>
+    </div>
+  </div>
+  <app-data-table
+    [columns]="tableColumns"
+    [data]="orders"
+    [actionButtons]="tableActions"
+    [loading]="loading"
+    trackByKey="id"
+    (action)="onTableAction($event)"
+  />
+</app-page-card>
+
+<app-dialog
+  [open]="detailOpen"
+  [title]="'Order #' + (selectedOrder?.id ?? '') + ' – Track'"
+  (openChange)="detailOpen = $event"
+  (save)="saveStatus()"
+>
+  @if (selectedOrder) {
+    <div class="order-detail">
+      <p><strong>Store:</strong> {{ selectedOrder.storeName }}</p>
+      <p><strong>Created:</strong> {{ formatDate(selectedOrder.createdAt) }} by {{ selectedOrder.createdByUsername ?? '—' }}</p>
+      <p><strong>Expected delivery:</strong> {{ formatDate(selectedOrder.expectedDeliveryAt) }}</p>
+      @if (selectedOrder.deliveredAt) {
+        <p><strong>Delivered:</strong> {{ formatDate(selectedOrder.deliveredAt) }}</p>
+      }
+      @if (selectedOrder.notes) {
+        <p><strong>Notes:</strong> {{ selectedOrder.notes }}</p>
+      }
+      <div class="form-group">
+        <label>Status</label>
+        <select [(ngModel)]="updateStatusValue">
+          @for (opt of statusOptions; track opt) {
+            <option [value]="opt">{{ opt }}</option>
+          }
+        </select>
+      </div>
+      <h4>Line items</h4>
+      <table class="lines-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Received</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of selectedOrder.lines; track line.id) {
+            <tr>
+              <td>{{ line.productName }}</td>
+              <td>{{ line.quantity }}</td>
+              <td>{{ line.receivedQuantity }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-dialog>
+
+<app-dialog
+  [open]="placeOrderDialogOpen"
+  title="Place restock order"
+  (openChange)="placeOrderDialogOpen = $event"
+  (save)="submitPlaceOrder()"
+>
+  @if (placeOrderLoadingReport) {
+    <p class="loading">Loading restock report…</p>
+  } @else {
+    <div class="form-group">
+      <label>Store</label>
+      <select [(ngModel)]="placeOrderStoreId" (ngModelChange)="onPlaceOrderStoreChange()">
+        @for (s of storesInReport; track s.id) {
+          <option [ngValue]="s.id">{{ s.name }}</option>
+        }
+      </select>
+    </div>
+    <p class="dialog-hint">Products below threshold or with suggested qty are pre-filled. Adjust quantities as needed.</p>
+    <table class="place-order-lines">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Stock</th>
+          <th>Quantity to order</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of placeOrderLines; track row.item.productId) {
+          <tr>
+            <td>{{ row.item.productName }}</td>
+            <td>{{ row.item.stock }}</td>
+            <td><input type="number" min="0" [(ngModel)]="row.quantity" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (placeOrderLines.length === 0 && placeOrderStoreId != null) {
+      <p class="dialog-hint">No low-stock items for this store. Select another store.</p>
+    }
+    <div class="form-group">
+      <label>Expected delivery (optional)</label>
+      <input type="date" [(ngModel)]="placeOrderExpectedDate" />
+    </div>
+    <div class="form-group">
+      <label>Notes (optional)</label>
+      <input type="text" [(ngModel)]="placeOrderNotes" />
+    </div>
+  }
+</app-dialog>

@@ -1,0 +1,31 @@
+.app-page-card {
+  position: relative;
+}
+.app-page-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-primary);
+  border-radius: var(--radius-lg, 12px) var(--radius-lg, 12px) 0 0;
+  margin: -1px -1px 0 -1px;
+}
+.app-page-card__header {
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+}
+.app-page-card__title {
+  margin: 0 0 0.25rem 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+}
+.app-page-card__subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}

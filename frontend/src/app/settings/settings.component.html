@@ -1,0 +1,66 @@
+<div class="card">
+  <h2 class="page-title">Settings</h2>
+  <p class="page-subtitle">Application and account preferences.</p>
+  @if (loading && !profile) { <p class="loading">Loading…</p> }
+  @if (error) { <p class="error">{{ error }}</p> }
+  @if (profile) {
+    <section class="settings-section">
+      <h3 class="settings-section-title">Profile</h3>
+      <p class="text-muted">Email is used for restock alerts (low stock and delayed orders).</p>
+      <div class="form-group">
+        <label>Email (for notifications)</label>
+        <input type="email" [(ngModel)]="email" placeholder="you@example.com" />
+      </div>
+      <button type="button" class="btn btn-primary" (click)="saveEmail()">Save email</button>
+      @if (saveSuccess) { <span class="text-success">Saved.</span> }
+    </section>
+
+    <section class="settings-section">
+      <h3 class="settings-section-title">Password</h3>
+      <p class="text-muted">Change your account password.</p>
+      <div class="form-group">
+        <label>Current password</label>
+        <input type="password" [(ngModel)]="currentPassword" placeholder="Current password" />
+      </div>
+      <div class="form-group">
+        <label>New password</label>
+        <input type="password" [(ngModel)]="newPassword" placeholder="New password (min 6 characters)" />
+      </div>
+      <div class="form-group">
+        <label>Confirm new password</label>
+        <input type="password" [(ngModel)]="confirmPassword" placeholder="Confirm new password" />
+      </div>
+      <button type="button" class="btn btn-primary" (click)="changePassword()" [disabled]="passwordChanging">
+        Change password
+      </button>
+      @if (passwordError) { <span class="error" style="margin-left: 0.5rem;">{{ passwordError }}</span> }
+      @if (passwordSuccess) { <span class="text-success" style="margin-left: 0.5rem;">Password updated.</span> }
+    </section>
+
+    <section class="settings-section">
+      <h3 class="settings-section-title">Theme</h3>
+      <p class="text-muted">Choose light or dark appearance.</p>
+      <div class="form-group settings-options">
+        @for (opt of themeOptions; track opt.value) {
+          <label class="settings-radio">
+            <input type="radio" name="theme" [value]="opt.value" [(ngModel)]="theme" (ngModelChange)="setTheme(theme)" />
+            {{ opt.label }}
+          </label>
+        }
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h3 class="settings-section-title">Notifications</h3>
+      <p class="text-muted">Control which email alerts you receive.</p>
+      <label class="settings-toggle">
+        <input type="checkbox" [checked]="emailAlerts" (change)="setEmailAlerts(!emailAlerts)" />
+        <span>Email alerts (general)</span>
+      </label>
+      <label class="settings-toggle">
+        <input type="checkbox" [checked]="restockAlerts" (change)="setRestockAlerts(!restockAlerts)" />
+        <span>Low stock & restock order alerts</span>
+      </label>
+    </section>
+  }
+</div>

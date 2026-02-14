@@ -1,0 +1,61 @@
+<div class="page-header">
+  <h1 class="page-title">Overview</h1>
+  <p class="page-subtitle">Summary of your catalog and restock status.</p>
+</div>
+
+@if (loading) {
+  <p class="loading">Loading overview…</p>
+} @else {
+<div class="dashboard-grid">
+  @for (s of stats; track s.title) {
+    <a [routerLink]="s.link" class="stat-card">
+      <div class="stat-card__icon" [class.stat-card__icon--alert]="s.icon === 'alert'">
+        @switch (s.icon) {
+          @case ('store') { <span aria-hidden="true">🏪</span> }
+          @case ('category') { <span aria-hidden="true">📁</span> }
+          @case ('product') { <span aria-hidden="true">📦</span> }
+          @case ('alert') { <span aria-hidden="true">⚠️</span> }
+          @default { <span aria-hidden="true">•</span> }
+        }
+      </div>
+      <div class="stat-card__content">
+        <span class="stat-card__value">{{ s.value }}</span>
+        <span class="stat-card__title">{{ s.title }}</span>
+        <span class="stat-card__sub">{{ s.sub }}</span>
+        @if (s.trend) {
+          <span class="stat-card__trend" [class.stat-card__trend--down]="s.trend === 'down'">
+            {{ s.trend === 'up' ? '↑' : '↓' }} vs last week
+          </span>
+        }
+      </div>
+    </a>
+  }
+</div>
+
+<div class="dashboard-cards">
+  <div class="card dashboard-card">
+    <h3 class="dashboard-card__title">Recent activity</h3>
+    <ul class="activity-list">
+      @for (a of recentActivity; track a.label) {
+        <li>
+          <a [routerLink]="a.link">{{ a.label }}</a>
+          <span class="activity-list__time">{{ a.time }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+  <div class="card dashboard-card">
+    <h3 class="dashboard-card__title">Low stock</h3>
+    <ul class="stock-list">
+      @for (item of lowStockItems; track item.name) {
+        <li>
+          <a [routerLink]="item.link">{{ item.name }}</a>
+          @if (item.restockAt > 0) {
+            <span class="stock-list__badge">Stock: {{ item.stock }} / {{ item.restockAt }}</span>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+</div>
+}

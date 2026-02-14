@@ -1,0 +1,50 @@
+<div class="card restock-card">
+  <h2 class="restock-title">Smart Restock Assistant</h2>
+  <p class="restock-desc">Compares your prices with PricesAPI market data and flags restock-soon items. Set PRICESAPI_API_KEY in backend config for real market prices.</p>
+  <div class="form-group restock-filter">
+    <label>Store (optional)</label>
+    <select [(ngModel)]="selectedStoreId" (ngModelChange)="load()">
+      <option [ngValue]="null">All stores</option>
+      @for (s of stores; track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
+    </select>
+  </div>
+  @if (loading) { <p class="loading">Loading report…</p> }
+  @if (error) { <p class="error">{{ error }}</p> }
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Our price</th>
+        <th>Market</th>
+        <th>Stock</th>
+        <th>Restock</th>
+        <th>Price flag</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of report; track r.productId) {
+        <tr>
+          <td>{{ r.productName }}</td>
+          <td>{{ r.ourPrice | number:'1.2-2' }}</td>
+          <td>{{ r.marketPrice != null ? (r.marketPrice | number:'1.2-2') : '—' }}</td>
+          <td>{{ r.stock }}</td>
+          <td>
+            @if (r.restockSoon) {
+              @if (r.stock === 0) { <span class="badge badge-danger">Restock soon</span> }
+              @else { <span class="badge badge-warning">Restock soon</span> }
+            } @else { <span class="badge badge-success">OK</span> }
+          </td>
+          <td>
+            @switch (r.priceFlag) {
+              @case ('UNDERPRICED') { <span class="badge badge-success">Underpriced</span> }
+              @case ('OVERPRICED') { <span class="badge badge-danger">Overpriced</span> }
+              @case ('FAIR') { <span class="badge badge-success">Fair</span> }
+              @case ('NO_DATA') { <span class="badge" title="Set PRICESAPI_API_KEY for market comparison">No data</span> }
+              @default { <span class="badge">—</span> }
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

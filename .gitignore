@@ -1,0 +1,26 @@
+# Local env with real secrets - never commit
+.env
+frontend/.env
+
+# Maven / Java
+backend/target/
+*.jar
+*.war
+*.class
+
+# Node / Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+*.tsbuildinfo
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/

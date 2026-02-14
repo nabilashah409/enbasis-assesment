@@ -1,0 +1,13 @@
+# Activate with: --spring.profiles.active=vault and set VAULT_URI, VAULT_TOKEN.
+# Secrets in Vault at secret/application (e.g. jwt.secret, app.restock.pricesapi-api-key).
+spring:
+  config:
+    import: optional:vault://
+  cloud:
+    vault:
+      uri: ${VAULT_URI:http://localhost:8200}
+      authentication: TOKEN
+      token: ${VAULT_TOKEN:}
+      kv:
+        backend: secret
+        default-context: application

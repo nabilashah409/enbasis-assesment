@@ -1,0 +1,17 @@
+<div class="app-page-card card">
+  <div class="app-page-card__header">
+    <h2 class="app-page-card__title">{{ title }}</h2>
+    @if (subtitle) {
+      <p class="app-page-card__subtitle">{{ subtitle }}</p>
+    }
+  </div>
+  @if (loading) {
+    <p class="loading">Loading…</p>
+  }
+  @if (error) {
+    <p class="error">{{ error }}</p>
+  }
+  @if (!loading) {
+    <ng-content></ng-content>
+  }
+</div>

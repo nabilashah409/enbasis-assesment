@@ -1,0 +1,77 @@
+spring:
+  application:
+    name: app-backend
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:appdb}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+
+jwt:
+  secret: ${JWT_SECRET:your-256-bit-secret-for-local-dev-only-change-in-production}
+  expiration-ms: 86400000
+
+# Restock report: market prices from PricesAPI (https://pricesapi.io/). Set PRICESAPI_API_KEY in env.
+app:
+  restock:
+    enabled: true
+    pricesapi-api-key: ${PRICESAPI_API_KEY:}
+    # Refresh market prices from API once daily (2am); report reads from DB so page load is fast.
+    market-price-refresh-cron: "0 0 2 * * *"
+  notifications:
+    daily-restock: ${DAILY_RESTOCK_NOTIFICATIONS:false}
+    daily-restock-cron: "0 0 8 * * *"
+    email-enabled: ${EMAIL_NOTIFICATIONS_ENABLED:false}
+    # Gmail SMTP: set GMAIL_USER (your Gmail) and GMAIL_APP_PASSWORD (App Password from Google Account)
+    from-address: ${GMAIL_FROM:${GMAIL_USER:}}
+    low-stock-enabled: ${LOW_STOCK_NOTIFICATIONS:true}
+    low-stock-cron: "0 0 8 * * *"
+    delayed-order-cron: "0 0 9 * * *"
+
+# Email via Gmail SMTP. Set GMAIL_USER and GMAIL_APP_PASSWORD (App Password), and EMAIL_NOTIFICATIONS_ENABLED=true.
+spring.mail:
+  host: smtp.gmail.com
+  port: 587
+  username: ${GMAIL_USER:}
+  password: ${GMAIL_APP_PASSWORD:}
+  properties:
+    mail.smtp.auth: true
+    mail.smtp.starttls.enable: true
+    mail.smtp.starttls.required: true
+
+# Resilience: retry and circuit breaker for PricesAPI
+resilience4j:
+  retry:
+    instances:
+      pricesapi:
+        maxAttempts: 3
+        waitDuration: 1s
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+  circuitbreaker:
+    instances:
+      pricesapi:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 3
+
+# Optional: HashiCorp Vault for secrets (free, self-hosted). Uncomment and set VAULT_* env vars to use.
+# With optional:vault:// the app starts even if Vault is unreachable (env vars used instead).
+# spring.config.import: optional:vault://
+# spring.cloud.vault:
+#   uri: ${VAULT_URI:http://localhost:8200}
+#   authentication: TOKEN
+#   token: ${VAULT_TOKEN:}
+#   kv.backend: secret
+#   kv.default-context: application

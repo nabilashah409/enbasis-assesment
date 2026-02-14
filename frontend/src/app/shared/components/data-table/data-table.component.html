@@ -1,0 +1,41 @@
+<table class="app-data-table">
+  <thead>
+    <tr>
+      @if (selectable) {
+        <th class="app-data-table__th-checkbox"><input type="checkbox" [checked]="isAllSelected()" (change)="toggleSelectAll($event)" /></th>
+      }
+      @for (col of columns; track col.key) {
+        <th [style.width]="col.width">{{ col.label }}</th>
+      }
+      @if (actionButtons?.length) {
+        <th class="app-data-table__th-actions">Actions</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of data; track trackByRow(row)) {
+      <tr>
+        @if (selectable) {
+          <td class="app-data-table__td-checkbox">
+            <input type="checkbox" [checked]="isSelected(row)" (change)="toggleSelect(row)" />
+          </td>
+        }
+        @for (col of columns; track col.key) {
+          <td>{{ getCellValue(row, col) }}</td>
+        }
+        @if (actionButtons?.length) {
+          <td class="app-data-table__td-actions">
+            @for (btn of actionButtons; track btn.id) {
+              <button type="button" class="btn" [class.btn-primary]="btn.class === 'primary'" [class.btn-secondary]="btn.class === 'secondary' || !btn.class" [class.btn-danger]="btn.class === 'danger'" (click)="onAction(btn.id, row)">
+                {{ btn.label }}
+              </button>
+            }
+          </td>
+        }
+      </tr>
+    }
+    @if (data?.length === 0 && !loading) {
+      <tr><td [attr.colspan]="columns.length + (selectable ? 1 : 0) + (actionButtons?.length ? 1 : 0)" class="app-data-table__empty">No data</td></tr>
+    }
+  </tbody>
+</table>

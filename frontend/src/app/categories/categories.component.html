@@ -1,0 +1,40 @@
+<app-page-card
+  title="Categories"
+  subtitle="Select a store to manage its categories"
+  [loading]="loading"
+  [error]="error"
+>
+  <div class="form-group filter-narrow">
+    <label>Store</label>
+    <select [(ngModel)]="selectedStoreId" (ngModelChange)="onStoreChange()">
+      <option [ngValue]="null">Select store</option>
+      @for (s of stores; track s.id) {
+        <option [ngValue]="s.id">{{ s.name }}</option>
+      }
+    </select>
+  </div>
+  @if (selectedStoreId != null) {
+    <app-data-table
+      [columns]="tableColumns"
+      [data]="categories"
+      [actionButtons]="tableActions"
+      [loading]="loading"
+      (action)="onTableAction($event)"
+    />
+    <div class="page-actions">
+      <button type="button" class="btn btn-primary" (click)="openDialog(null)">Add category</button>
+    </div>
+  }
+</app-page-card>
+
+<app-dialog
+  [open]="dialogOpen"
+  [title]="editingCategory ? 'Edit category' : 'New category'"
+  (openChange)="dialogOpen = $event"
+  (save)="submitDialog()"
+>
+  <div class="form-group">
+    <label>Name</label>
+    <input [(ngModel)]="formName" placeholder="Category name" />
+  </div>
+</app-dialog>

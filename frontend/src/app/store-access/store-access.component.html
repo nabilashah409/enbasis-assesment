@@ -1,0 +1,63 @@
+<app-page-card
+  title="Store access"
+  subtitle="Control which users can see which stores. Owners see all stores."
+  [loading]="loading"
+  [error]="error"
+>
+  @if (loadingAccess && !loading) {
+    <p class="loading">Loading access…</p>
+  } @else if (users.length && stores.length) {
+    <div class="store-access-table-wrap">
+      <table class="store-access-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            @for (s of stores; track s.id) {
+              <th>{{ s.name }}</th>
+            }
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of users; track u.id) {
+            <tr>
+              <td>{{ u.username }}</td>
+              <td>
+                <span class="badge" [class.badge-owner]="u.role === 'OWNER'">{{ u.role }}</span>
+              </td>
+              @for (s of stores; track s.id) {
+                <td>
+                  @if (isOwner(u)) {
+                    <span class="store-access-all" title="Owners see all stores">All</span>
+                  } @else {
+                    <input
+                      type="checkbox"
+                      [checked]="hasAccess(u.id, s.id)"
+                      (change)="toggle(u.id, s.id)"
+                      [attr.aria-label]="'Access to ' + s.name"
+                    />
+                  }
+                </td>
+              }
+              <td>
+                @if (!isOwner(u)) {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    [disabled]="savingId === u.id"
+                    (click)="save(u)"
+                  >
+                    {{ savingId === u.id ? 'Saving…' : 'Save' }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (!loading && !loadingAccess) {
+    <p class="text-muted">No users or stores yet.</p>
+  }
+</app-page-card>
